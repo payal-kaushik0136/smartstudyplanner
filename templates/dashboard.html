@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard - Smart Study Planner</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+<header>
+
+    <div class="header-content">
+
+        <h1>📚 Smart Study Planner</h1>
+
+        <div>
+
+            <span>
+                Welcome, {{ user_name }}
+            </span>
+
+            <a href="{{ url_for('logout') }}"
+               class="logout-btn">
+                Logout
+            </a>
+
+        </div>
+
+    </div>
+
+</header>
+
+
+<main class="container">
+
+    {% with messages = get_flashed_messages() %}
+
+        {% if messages %}
+
+            {% for message in messages %}
+
+                <div class="success-message">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        {% endif %}
+
+    {% endwith %}
+
+
+    <!-- Statistics -->
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+
+            <h3>Total Tasks</h3>
+
+            <p>{{ total }}</p>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <h3>Completed</h3>
+
+            <p>{{ completed }}</p>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <h3>Pending</h3>
+
+            <p>{{ pending }}</p>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <h3>In Progress</h3>
+
+            <p>{{ in_progress }}</p>
+
+        </div>
+
+    </div>
+
+
+    <!-- Progress -->
+
+    <div class="card">
+
+        <div class="section-title">
+
+            <h2>Overall Progress</h2>
+
+            <strong>{{ progress }}%</strong>
+
+        </div>
+
+
+        <div class="progress-bar">
+
+            <div
+                class="progress-fill"
+                style="width: {{ progress }}%;">
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Add Task -->
+
+    <div class="add-task-area">
+
+        <a href="{{ url_for('add_task') }}"
+           class="main-btn add-task-button">
+
+            + Add New Study Task
+
+        </a>
+
+    </div>
+
+
+    <!-- Today's Tasks -->
+
+    <div class="card">
+
+        <h2>📅 Today's Tasks</h2>
+
+
+        {% if today_tasks %}
+
+            <div class="today-list">
+
+                {% for task in today_tasks %}
+
+                    <div class="today-item">
+
+                        <div>
+
+                            <strong>
+                                {{ task["task"] }}
+                            </strong>
+
+                            <br>
+
+                            <small>
+                                {{ task["subject"] }}
+                                |
+                                {{ task["datetime"][11:] }}
+                            </small>
+
+                        </div>
+
+
+                        <span class="priority-{{ task['priority']|lower }}">
+
+                            {{ task["priority"] }}
+
+                        </span>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <p>No tasks scheduled for today.</p>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- All Tasks -->
+
+    <div class="card">
+<!-- Reminder Section -->
+<div class="reminder-section">
+
+    <h2>🔔 Upcoming Reminders</h2>
+
+    {% if upcoming_reminders or pending_reminders or overdue_reminders %}
+    {% if pending_reminders %}
+<div class="popup-task">
+    <span class="popup-label">YOUR PENDING TASKS</span>
+
+    {% for task in pending_reminders %}
+    <div class="overdue-task-name">
+        {{ task["task"] }}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+        {% for task in upcoming_reminders %}
+            <div class="reminder-card upcoming">
+                <strong>{{ task["task"] }}</strong>
+                <p>Subject: {{ task["subject"] }}</p>
+                <p>Due: {{ task["datetime"] }}</p>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>No upcoming reminders in the next 24 hours.</p>
+    {% endif %}
+
+    <h2>⚠️ Overdue Tasks</h2>
+
+    {% if overdue_reminders %}
+        {% for task in overdue_reminders %}
+            <div class="reminder-card overdue">
+                <strong>{{ task["task"] }}</strong>
+                <p>Subject: {{ task["subject"] }}</p>
+                <p>Due: {{ task["datetime"] }}</p>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>No overdue tasks. Great job!</p>
+    {% endif %}
+
+</div>
+        <h2>📝 All Study Tasks</h2>
+
+
+        {% if tasks %}
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>ID</th>
+
+                        <th>Task</th>
+
+                        <th>Subject</th>
+
+                        <th>Date & Time</th>
+
+                        <th>Priority</th>
+
+                        <th>Status</th>
+
+                        <th>Actions</th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                {% for task in tasks %}
+
+                    <tr>
+
+                        <td>{{ task["id"] }}</td>
+
+                        <td>{{ task["task"] }}</td>
+
+                        <td>{{ task["subject"] }}</td>
+
+                        <td>{{ task["datetime"] }}</td>
+
+
+                        <td>
+
+                            <span class="priority-{{ task['priority']|lower }}">
+
+                                {{ task["priority"] }}
+
+                            </span>
+
+                        </td>
+
+
+                        <td>
+
+                            <span class="status-{{ task['status']|lower|replace(' ', '-') }}">
+
+                                {{ task["status"] }}
+
+                            </span>
+
+                        </td>
+
+
+                        <td>
+
+                            {% if task["status"] != "Completed" %}
+
+                            <a
+                                href="{{ url_for('complete_task', task_id=task['id']) }}"
+                                class="action-btn done-btn">
+                                Done
+                            </a>
+
+                            {% endif %}
+
+
+                            <a
+                                href="{{ url_for('edit_task', task_id=task['id']) }}"
+                                class="action-btn edit-btn">
+                                Edit
+                            </a>
+
+
+                            <a
+                                href="{{ url_for('delete_task', task_id=task['id']) }}"
+                                class="action-btn delete-btn"
+                                onclick="return confirm('Delete this task?');">
+                                Delete
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+            <p class="empty">
+                No study tasks added yet.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+</main>
+
+<!-- Pending Tasks Popup -->
+{% if pending_reminders %}
+<div id="pendingReminderModal" class="reminder-overlay" style="display:none;">
+    <div class="reminder-popup">
+
+        <button class="popup-close"
+        onclick="closeReminder('pendingReminderModal')">
+            &times;
+        </button>
+
+        <div class="popup-icon">📝</div>
+        <h2>Pending Tasks</h2>
+        <p class="popup-message">Complete your tasks for today!</p>
+
+        {% for task in pending_reminders %}
+        <div class="popup-task">
+            <h3>{{ task["task"] }}</h3>
+            <p>Due: {{ task["datetime"] }}</p>
+        </div>
+        {% endfor %}
+<button class="popup-button" onclick="closeReminder('pendingReminderModal')">
+    {{ "OK" if upcoming_reminders or overdue_reminders else "Got It!" }}
+</button>
+    </div>
+</div>
+{% endif %}
+
+
+<!-- Upcoming Tasks Popup -->
+{% if upcoming_reminders %}
+<div id="upcomingReminderModal" class="reminder-overlay" style="display:none;">
+    <div class="reminder-popup">
+
+        <button class="popup-close"
+        onclick="closeReminder('upcomingReminderModal')">
+            &times;
+        </button>
+
+        <div class="popup-icon">🔔</div>
+        <h2>Upcoming Tasks</h2>
+        <p class="popup-message">Your future tasks are waiting!</p>
+
+        {% for task in upcoming_reminders %}
+        <div class="popup-task">
+            <h3>{{ task["task"] }}</h3>
+            <p>Due: {{ task["datetime"] }}</p>
+        </div>
+        {% endfor %}
+
+        <button class="popup-button" onclick="closeReminder('upcomingReminderModal')">
+    {{ "OK" if overdue_reminders else "Got It!" }}
+</button>
+    </div>
+</div>
+{% endif %}
+
+
+<!-- Overdue Tasks Popup -->
+{% if overdue_reminders %}
+<div id="overdueReminderModal" class="reminder-overlay" style="display:none;">
+    <div class="reminder-popup">
+
+        <button class="popup-close"
+        onclick="closeReminder('overdueReminderModal')">
+            &times;
+        </button>
+
+        <div class="popup-icon">⚠️</div>
+        <h2>Overdue Tasks</h2>
+        <p class="popup-message">These tasks have passed their deadlines.</p>
+
+        {% for task in overdue_reminders %}
+        <div class="popup-task">
+            <h3>{{ task["task"] }}</h3>
+            <p>Due: {{ task["datetime"] }}</p>
+        </div>
+        {% endfor %}
+    <button class="popup-button" onclick="closeReminder('overdueReminderModal')">
+    Got It!
+</button>
+    </div>
+</div>
+{% endif %}
+
+
+<script>
+const reminderQueue = [];
+
+{% if pending_reminders %}
+reminderQueue.push("pendingReminderModal");
+{% endif %}
+
+{% if upcoming_reminders %}
+reminderQueue.push("upcomingReminderModal");
+{% endif %}
+
+{% if overdue_reminders %}
+reminderQueue.push("overdueReminderModal");
+{% endif %}
+
+let reminderIndex = 0;
+
+function showNextReminder() {
+    if (reminderIndex < reminderQueue.length) {
+        document.getElementById(
+            reminderQueue[reminderIndex]
+        ).style.display = "flex";
+    }
+}
+
+function closeReminder(id) {
+    document.getElementById(id).style.display = "none";
+    reminderIndex++;
+    showNextReminder();
+}
+
+window.addEventListener("DOMContentLoaded", function() {
+    showNextReminder();
+});
+</script>
+</body>
+
+</html>
