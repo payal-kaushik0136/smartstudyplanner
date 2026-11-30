@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Login - Smart Study Planner</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body class="auth-body">
+
+<div class="auth-container">
+
+    <div class="auth-card">
+
+        <h1>📚 Smart Study Planner</h1>
+
+        <h2>Student Login</h2>
+
+
+        {% with messages = get_flashed_messages() %}
+
+            {% if messages %}
+
+                {% for message in messages %}
+
+                    <div class="message">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+
+            {% endif %}
+
+        {% endwith %}
+
+
+        <form method="POST">
+
+            <label>Email</label>
+
+            <input
+                type="email"
+                name="email"
+                placeholder="Enter your email"
+                required
+            >
+
+
+            <label>Password</label>
+
+            <div class="password-box">
+
+    <input
+        type="password"
+        id="loginPassword"
+        name="password"
+        placeholder="Enter your password"
+        required
+    >
+
+    <button
+        type="button"
+        class="show-password"
+        onclick="togglePassword('loginPassword', this)">
+        👁️
+    </button>
+
+</div>
+
+
+            <button type="submit" class="main-btn">
+                Login
+            </button>
+
+        </form>
+
+
+        <p>
+            Don't have an account?
+
+            <a href="{{ url_for('signup') }}">
+                Create Account
+            </a>
+        </p>
+
+    </div>
+
+</div>
+<script>
+function togglePassword(inputId, button) {
+    const passwordInput = document.getElementById(inputId);
+
+    if (passwordInput.type === "password") {
+        passwordInput.type = "text";
+        button.textContent = "🙈";
+    } else {
+        passwordInput.type = "password";
+        button.textContent = "👁️";
+    }
+}
+</script>
+</body>
+
+</html>
